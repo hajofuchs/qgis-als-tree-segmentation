@@ -6,25 +6,25 @@ from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction, QApplication, QMessageBox, QPushButton
 
 from . import pylasr_installer
-from .provider import AlsTreesSegmentationProvider
+from .provider import AlsTreeSegmentationProvider
 
-MENU = "&ALS Trees Segmentation"
-ALGORITHM_ID = "alstreessegmentation:treesegmentation"
+MENU = "&ALS Tree Segmentation"
+ALGORITHM_ID = "alstreesegmentation:treesegmentation"
 
 
-class AlsTreesSegmentationPlugin:
+class AlsTreeSegmentationPlugin:
     def __init__(self, iface):
         self.iface = iface
         self.provider = None
         self.actions = []
 
     def initProcessing(self):
-        self.provider = AlsTreesSegmentationProvider()
+        self.provider = AlsTreeSegmentationProvider()
         QgsApplication.processingRegistry().addProvider(self.provider)
 
     def initGui(self):
         self.initProcessing()
-        icon = QIcon(os.path.join(os.path.dirname(__file__), "icon.svg"))
+        icon = QIcon(os.path.join(os.path.dirname(__file__), "ALS_Tree_Segmentation_Logo.svg"))
         run = QAction(icon, "ALS tree segmentation…", self.iface.mainWindow())
         run.triggered.connect(self.open_algorithm)
         install = QAction("Install / update pylasr…", self.iface.mainWindow())
@@ -37,7 +37,7 @@ class AlsTreesSegmentationPlugin:
         try:
             available = pylasr_installer.load_pylasr() is not None
         except pylasr_installer.PylasrInstallError as e:
-            self.iface.messageBar().pushMessage("ALS Trees Segmentation", str(e), Qgis.Warning, 0)
+            self.iface.messageBar().pushMessage("ALS Tree Segmentation", str(e), Qgis.Warning, 0)
             return
         if not available:
             self._show_install_hint()
@@ -53,7 +53,7 @@ class AlsTreesSegmentationPlugin:
 
     def _show_install_hint(self):
         bar = self.iface.messageBar()
-        widget = bar.createMessage("ALS Trees Segmentation", "pylasr (lasR) is not installed yet.")
+        widget = bar.createMessage("ALS Tree Segmentation", "pylasr (lasR) is not installed yet.")
         button = QPushButton("Install pylasr…", widget)
         button.clicked.connect(lambda: (bar.popWidget(widget), self.install_pylasr()))
         widget.layout().addWidget(button)
@@ -105,4 +105,4 @@ class AlsTreesSegmentationPlugin:
             message = f"pylasr {wheel['pylasr_version']} is installed. Restart QGIS to use it."
         else:
             message = f"pylasr {module.__version__} is installed and ready."
-        self.iface.messageBar().pushMessage("ALS Trees Segmentation", message, Qgis.Success, 10)
+        self.iface.messageBar().pushMessage("ALS Tree Segmentation", message, Qgis.Success, 10)

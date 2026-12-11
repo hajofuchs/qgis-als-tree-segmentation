@@ -6,11 +6,14 @@ The example data are lasR's inst/extdata files (default: ..\\pylasr-windows-whee
 pylasr is installed from the pinned release into a temporary folder, not into the QGIS profile.
 """
 
+import atexit
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import traceback
+import warnings
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
@@ -27,14 +30,39 @@ from processing.core.Processing import Processing  # noqa: E402
 
 Processing.initialize()
 
-from als_trees_segmentation import pylasr_installer  # noqa: E402
-from als_trees_segmentation.provider import AlsTreesSegmentationProvider  # noqa: E402
-from als_trees_segmentation.segmentation import SegmentationParameters, extent_filters, read_las_header  # noqa: E402
+from als_tree_segmentation import pylasr_installer  # noqa: E402
+from als_tree_segmentation.provider import AlsTreeSegmentationProvider  # noqa: E402
+from als_tree_segmentation.segmentation import SegmentationParameters, extent_filters, read_las_header  # noqa: E402
 
-ALG = "alstreessegmentation:treesegmentation"
-TMP = tempfile.mkdtemp(prefix="als_trees_test_")
+ALG = "alstreesegmentation:treesegmentation"
+TMP = tempfile.mkdtemp(prefix="als_tree_test_")
 pylasr_installer.dependencies_dir = lambda: os.path.join(TMP, "dependencies")
 failures = []
+
+
+def remove_tmp():
+    """The loaded pylasr .pyd stays locked by Windows until this process ends, so whatever
+    cannot be deleted now is removed by a background helper once the process has exited."""
+    shutil.rmtree(TMP, ignore_errors=True)
+    if not os.path.exists(TMP) or sys.platform != "win32":
+        return
+    path = TMP.replace("'", "''")
+    script = (f"Wait-Process -Id {os.getpid()} -ErrorAction SilentlyContinue; "
+              f"Remove-Item -LiteralPath '{path}' -Recurse -Force -ErrorAction SilentlyContinue")
+    # QGIS's launcher replaces PATH, so PowerShell is called by its full path
+    powershell = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"),
+                              "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+    # PowerShell does not start without a console (DETACHED_PROCESS); CREATE_NO_WINDOW gives it a
+    # hidden one, and the helper keeps running after this process has exited
+    with warnings.catch_warnings():
+        # "subprocess is still running" is intended here
+        warnings.simplefilter("ignore", ResourceWarning)
+        subprocess.Popen([powershell, "-NoProfile", "-NonInteractive", "-Command", script],
+                         creationflags=subprocess.CREATE_NO_WINDOW,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+atexit.register(remove_tmp)
 
 
 def check(name, condition, detail=""):
@@ -81,7 +109,7 @@ def files_in(folder):
 
 
 def main(extdata):
-    provider = AlsTreesSegmentationProvider()  # must stay referenced, like in the plugin
+    provider = AlsTreeSegmentationProvider()  # must stay referenced, like in the plugin
     QgsApplication.processingRegistry().addProvider(provider)
 
     wheel_file = os.environ.get("ALS_TEST_WHEEL")
@@ -258,5 +286,4 @@ if __name__ == "__main__":
         failures.append("exception")
     print("ALL TESTS PASSED" if not failures else f"FAILED: {failures}")
     app.exitQgis()
-    shutil.rmtree(TMP, ignore_errors=True)
     sys.exit(1 if failures else 0)

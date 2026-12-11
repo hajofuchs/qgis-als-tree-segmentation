@@ -38,6 +38,17 @@ NOISE_FILTER = "Classification %in% 7 18"
 GROUND_FILTER = "Classification == 2"
 
 
+def available_cpus():
+    """Number of logical CPUs this process may use (respects CPU affinity where Python exposes it)."""
+    if hasattr(os, "process_cpu_count"):  # Python >= 3.13
+        count = os.process_cpu_count()
+    elif hasattr(os, "sched_getaffinity"):  # Linux
+        count = len(os.sched_getaffinity(0))
+    else:
+        count = os.cpu_count()
+    return max(1, count or 1)
+
+
 @dataclass
 class SegmentationParameters:
     remove_noise: bool = False
@@ -55,7 +66,7 @@ class SegmentationParameters:
     th_seed: float = 0.45
     th_cr: float = 0.55
     max_crown_width: float = 20.0
-    threads: int = 1
+    threads: int = field(default_factory=available_cpus)
     chunk: float = 250.0  # chunk size in [meters], 0 = whole files
     keep_chm: bool = False
     keep_dtm: bool = False
@@ -467,7 +478,7 @@ def run_segmentation(pylasr, files, out_dir, params, intermediate_dir=None, prog
         _remove(path)
 
     outputs = SegmentationOutputs()
-    work_dir = tempfile.mkdtemp(prefix=".als_trees_", dir=out_dir)
+    work_dir = tempfile.mkdtemp(prefix=".als_tree_", dir=out_dir)
     try:
         # Rasters are written once for the whole data set and clipped per input file afterwards
         merged_rasters = {name: os.path.join(work_dir, f"{name}.tif") if paths else ""

@@ -20,7 +20,8 @@ from qgis.PyQt.QtCore import QCoreApplication
 from qgis.PyQt.QtGui import QIcon
 
 from . import pylasr_installer
-from .segmentation import SegmentationParameters, collect_input_files, duplicate_stems, run_segmentation
+from .segmentation import (SegmentationParameters, available_cpus, collect_input_files, duplicate_stems,
+                           run_segmentation)
 
 # Enum names moved to Qgis.* in QGIS 3.36; keep older versions working
 try:
@@ -149,7 +150,7 @@ class TreeSegmentationAlgorithm(QgsProcessingAlgorithm):
         return ""
 
     def icon(self):
-        return QIcon(os.path.join(os.path.dirname(__file__), "icon.svg"))
+        return QIcon(os.path.join(os.path.dirname(__file__), "ALS_Tree_Segmentation_Logo.svg"))
 
     def shortHelpString(self):
         return tr(
@@ -196,7 +197,9 @@ class TreeSegmentationAlgorithm(QgsProcessingAlgorithm):
             "</ul>"
             "<b>Threads / chunks</b>: without chunks, one file is processed with all threads and several files "
             "in parallel (one file per thread). With a <i>chunk size</i> &gt; 0 the data are cut into square "
-            "chunks of that size, processed in parallel; this lowers the memory needed for large files.<br><br>"
+            "chunks of that size, processed in parallel; this lowers the memory needed for large files. "
+            "By default all available CPUs are used; each additional thread holds another file or chunk in "
+            "memory, so reduce the number of threads if memory runs short.<br><br>"
             "The processing cannot be canceled once lasR is running."
         )
 
@@ -248,9 +251,9 @@ class TreeSegmentationAlgorithm(QgsProcessingAlgorithm):
         self.addParameter(number_parameter(
             self.MAX_CROWN_WIDTH, tr("Region growing: max crown width [meters]"), NUMBER_DOUBLE,
             defaultValue=default.max_crown_width, minValue=0.1))
-        cpus = os.cpu_count() or 1
+        cpus = available_cpus()
         self.addParameter(number_parameter(
-            self.THREADS, tr("Number of threads"), NUMBER_INTEGER,
+            self.THREADS, tr("Number of threads (default: all {} CPUs)").format(cpus), NUMBER_INTEGER,
             defaultValue=min(default.threads, cpus), minValue=1, maxValue=cpus))
         self.addParameter(number_parameter(
             self.CHUNK, tr("Chunk size [meters], 0 = whole files"), NUMBER_DOUBLE,
@@ -308,7 +311,7 @@ class TreeSegmentationAlgorithm(QgsProcessingAlgorithm):
             raise QgsProcessingException(str(e))
         if pylasr is None:
             raise QgsProcessingException(tr(
-                "pylasr (lasR) is not installed. Install it with Plugins > ALS Trees Segmentation > "
+                "pylasr (lasR) is not installed. Install it with Plugins > ALS Tree Segmentation > "
                 "Install / update pylasr, then run the algorithm again."))
 
         b = lambda name: self.parameterAsBoolean(parameters, name, context)  # noqa: E731

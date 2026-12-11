@@ -64,8 +64,9 @@ def _remove_outdated(keep):
 
 def _import_from(folder):
     path = os.path.join(dependencies_dir(), folder)
+    # Appended, so packages that QGIS ships (e.g. numpy) are never shadowed by this folder
     if path not in sys.path:
-        sys.path.insert(0, path)
+        sys.path.append(path)
     try:
         import pylasr
     except ImportError as e:
@@ -84,7 +85,7 @@ def _check(module):
     if not is_supported(module.__version__):
         raise PylasrInstallError(
             f"pylasr {module.__version__} is too old for this plugin. Update it with Plugins > "
-            "ALS Trees Segmentation > Install / update pylasr and restart QGIS.")
+            "ALS Tree Segmentation > Install / update pylasr and restart QGIS.")
     return module
 
 

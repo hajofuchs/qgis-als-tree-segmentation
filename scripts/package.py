@@ -1,4 +1,4 @@
-"""Packages the plugin as dist/als_trees_segmentation-<version>.zip for "Install from ZIP" or plugins.qgis.org.
+"""Packages the plugin as dist/als_tree_segmentation-<version>.zip for "Install from ZIP" or plugins.qgis.org.
 
   python scripts/package.py
 """
@@ -9,7 +9,7 @@ import sys
 import zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLUGIN = "als_trees_segmentation"
+PLUGIN = "als_tree_segmentation"
 
 
 def main():

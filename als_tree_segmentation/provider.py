@@ -6,15 +6,15 @@ from qgis.PyQt.QtGui import QIcon
 from .algorithm import TreeSegmentationAlgorithm
 
 
-class AlsTreesSegmentationProvider(QgsProcessingProvider):
+class AlsTreeSegmentationProvider(QgsProcessingProvider):
     def id(self):
-        return "alstreessegmentation"
+        return "alstreesegmentation"
 
     def name(self):
-        return "ALS trees segmentation"
+        return "ALS tree segmentation"
 
     def icon(self):
-        return QIcon(os.path.join(os.path.dirname(__file__), "icon.svg"))
+        return QIcon(os.path.join(os.path.dirname(__file__), "ALS_Tree_Segmentation_Logo.svg"))
 
     def loadAlgorithms(self):
         self.addAlgorithm(TreeSegmentationAlgorithm())

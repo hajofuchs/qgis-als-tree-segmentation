@@ -1,8 +1,8 @@
 [general]
-name=ALS Trees Segmentation
+name=ALS Tree Segmentation
 qgisMinimumVersion=3.34
 description=Individual tree segmentation of airborne laser scanning (ALS) point clouds with lasR
-version=0.3.0
+version=0.3.1
 author=Hans Fuchs
 email=hajo.fuchs@web.de
 
@@ -14,7 +14,12 @@ about=Processing algorithm that segments individual trees in ALS point clouds (f
     Windows only: on first use the plugin downloads the matching pylasr wheel from https://github.com/hajofuchs/pylasr-windows-wheels (about 1 MB, after confirmation).
     Requires the Microsoft Visual C++ runtime (shipped with the OSGeo4W/QGIS installers).
 
-changelog=0.3.0
+changelog=0.3.1
+    - Renamed to ALS Tree Segmentation (plugin folder als_tree_segmentation, Processing provider alstreesegmentation, repository qgis-als-tree-segmentation). Uninstall "ALS Trees Segmentation" and update saved Processing models / scripts to the algorithm id alstreesegmentation:treesegmentation. The installed pylasr is reused.
+    - The number of threads defaults to all logical CPUs available to QGIS (was 1).
+    - The pylasr folder is appended to the Python path, so packages shipped with QGIS (e.g. numpy) always take precedence.
+    - New plugin logo (SVG and PNG).
+    0.3.0
     - All outputs are written per input file and named after it (<name>_tree_tops.gpkg, <name>_crowns.gpkg,
       <name>_chm.tif, <name>_dtm.tif, <name>_echm.tif, <name>_normalized.laz); several input files no longer
       share or overwrite outputs. With chunks, one normalized point cloud per input file instead of per chunk.
@@ -29,14 +34,14 @@ changelog=0.3.0
     Windows only: on first use the plugin downloads the matching pylasr wheel from https://github.com/hajofuchs/pylasr-windows-wheels (about 1 MB, after confirmation).
     Requires the Microsoft Visual C++ runtime (shipped with the OSGeo4W/QGIS installers).
 
-tracker=https://github.com/hajofuchs/qgis-als-trees-segmentation/issues
-repository=https://github.com/hajofuchs/qgis-als-trees-segmentation
-homepage=https://github.com/hajofuchs/qgis-als-trees-segmentation
+tracker=https://github.com/hajofuchs/qgis-als-tree-segmentation/issues
+repository=https://github.com/hajofuchs/qgis-als-tree-segmentation
+homepage=https://github.com/hajofuchs/qgis-als-tree-segmentation
 
 hasProcessingProvider=yes
 tags=lidar,als,point cloud,forestry,tree,segmentation,canopy height model,lasR
 category=Analysis
-icon=icon.svg
+icon=ALS_Tree_Segmentation_Logo.png
 experimental=True
 deprecated=False
 supportsQt6=yes

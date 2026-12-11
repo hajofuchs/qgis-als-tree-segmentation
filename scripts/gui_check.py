@@ -39,8 +39,8 @@ def wait_events(ms):
 
 def step_load_plugin():
     sys.path.insert(0, REPO)
-    import als_trees_segmentation
-    plugin = als_trees_segmentation.classFactory(iface)
+    import als_tree_segmentation
+    plugin = als_tree_segmentation.classFactory(iface)
     plugin.initGui()
     state["plugin"] = plugin
     iface.mainWindow().resize(1400, 900)
@@ -53,7 +53,7 @@ def step_load_plugin():
 
 
 def step_install():
-    from als_trees_segmentation import pylasr_installer as inst
+    from als_tree_segmentation import pylasr_installer as inst
     wheel_file = os.environ.get("ALS_TEST_WHEEL")
     if wheel_file:  # unreleased build: same install path, file:// URL
         import json
@@ -85,7 +85,7 @@ def step_input():
 
 def step_dialog():
     import processing
-    dlg = processing.createAlgorithmDialog("alstreessegmentation:treesegmentation", params())
+    dlg = processing.createAlgorithmDialog("alstreesegmentation:treesegmentation", params())
     dlg.resize(1000, 1350)
     dlg.show()
     wait_events(1500)
@@ -101,7 +101,7 @@ def step_dialog():
 
 def step_run():
     import processing
-    result = processing.runAndLoadResults("alstreessegmentation:treesegmentation", params())
+    result = processing.runAndLoadResults("alstreesegmentation:treesegmentation", params())
     log(f"result keys: {sorted(result)}")
     log(f"output folder: {sorted(os.listdir(os.environ['ALS_OUT']))}")
     names = sorted(f"{layer.name()} ({type(layer.renderer()).__name__})"

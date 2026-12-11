@@ -1,4 +1,4 @@
-# ALS Trees Segmentation (QGIS plugin)
+# ALS Tree Segmentation (QGIS plugin)
 
 Individual tree segmentation of airborne laser scanning (ALS) point clouds in QGIS, using
 [lasR](https://github.com/r-lidar/lasR) through its Python bindings **pylasr**.
@@ -37,11 +37,11 @@ Afterwards, the plugin writes the tree tops and crowns as GeoPackages, using GDA
 
 ## Installation
 
-1. Download `als_trees_segmentation-<version>.zip` from the
-   [releases](https://github.com/hajofuchs/qgis-als-trees-segmentation/releases).
+1. Download `als_tree_segmentation-<version>.zip` from the
+   [releases](https://github.com/hajofuchs/qgis-als-tree-segmentation/releases).
 2. In QGIS, go to **Plugins → Manage and Install Plugins → Install from ZIP** and select the file.
 3. On first start, the message bar shows *"pylasr (lasR) is not installed yet"*. Click
-   **Install pylasr…**, or use **Plugins → ALS Trees Segmentation → Install / update pylasr…**.
+   **Install pylasr…**, or use **Plugins → ALS Tree Segmentation → Install / update pylasr…**.
    - After you confirm, the plugin downloads the matching pylasr wheel (about 1 MB) from the
      pinned [pylasr-windows-wheels release](https://github.com/hajofuchs/pylasr-windows-wheels/releases/tag/lasR-0.22.0-2).
    - It checks the file's SHA256 and installs it into `<QGIS profile>/python/dependencies/`.
@@ -49,8 +49,8 @@ Afterwards, the plugin writes the tree tops and crowns as GeoPackages, using GDA
 
 ## Usage
 
-Open the tool from the **toolbar** (tree icon), **Plugins → ALS Trees Segmentation → ALS tree segmentation…**,
-or the **Processing Toolbox** (*ALS trees segmentation → ALS tree segmentation*). Batch processing
+Open the tool from the **toolbar** (plugin logo), **Plugins → ALS Tree Segmentation → ALS tree segmentation…**,
+or the **Processing Toolbox** (*ALS tree segmentation → ALS tree segmentation*). Batch processing
 and the graphical modeler work as for any Processing algorithm.
 
 ![Dialog](docs/dialog.png)
@@ -73,7 +73,7 @@ and the graphical modeler work as for any Processing algorithm.
 | Region growing: th_seed | 0.45 | A cell joins a crown if its height > th_seed × tree top height |
 | Region growing: th_cr | 0.55 | … and > th_cr × mean height of the crown |
 | Region growing: max crown width (m) | 20 | Maximum crown diameter |
-| Number of threads | 1 | See below |
+| Number of threads | all CPUs | Number of logical CPUs available to QGIS. See below |
 | Chunk size (m) | 250 | 0 = whole files; > 0 cuts the data into square chunks |
 | Output folder | temporary | Tree tops and crowns |
 | Keep CHM / DTM / enhanced CHM / normalized point cloud | no | Intermediate products, otherwise deleted |
@@ -83,6 +83,8 @@ and the graphical modeler work as for any Processing algorithm.
 - Without chunks, a single file is processed with all threads, and several files in parallel, one
   file per thread.
 - With a chunk size, the chunks are processed in parallel. This needs less memory for large files.
+- Every thread holds another file or chunk in memory; reduce the number of threads if memory runs
+  short.
 - Tile and chunk borders are handled with a buffer. A tree crossing a border keeps a single ID.
 
 ### Outputs
@@ -119,19 +121,20 @@ Notes:
 ## Development
 
 ```
-als_trees_segmentation/          the plugin (copy or link into <profile>/python/plugins/)
+als_tree_segmentation/          the plugin (copy or link into <profile>/python/plugins/)
   algorithm.py                   Processing algorithm (parameters, outputs, styling)
   segmentation.py                lasR pipeline and vector outputs, independent of the GUI
   pylasr_installer.py            download, verification and loading of pylasr
   plugin.py, provider.py         QGIS plugin and Processing provider
 tests/test_algorithm.py          headless tests in QGIS's Python
 scripts/gui_check.bat            runs the plugin in the QGIS application, saves docs/*.png
-scripts/package.py               builds dist/als_trees_segmentation-<version>.zip
+scripts/package.py               builds dist/als_tree_segmentation-<version>.zip
 ```
 
 The tests use lasR's example data, e.g. from the `lasR` submodule of
 [pylasr-windows-wheels](https://github.com/hajofuchs/pylasr-windows-wheels). They install pylasr
-into a temporary folder, not into your profile. By default they use the pinned release; set
+into a temporary folder, not into your profile; the folder is deleted when the test process has
+exited. By default they use the pinned release; set
 `ALS_TEST_WHEEL=<path to wheel>` to test an unreleased build.
 
 ```bat
