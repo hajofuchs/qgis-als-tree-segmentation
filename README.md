@@ -151,3 +151,4 @@ python scripts\package.py
 ## License
 
 GPL-3.0 (see [LICENSE](LICENSE)), as lasR. lasR: Jean-Romain Roussel, [r-lidar](https://github.com/r-lidar/lasR).
+© HAWK Forest Monitoring Lab (Hans Fuchs)
